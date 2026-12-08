@@ -1,0 +1,40 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Liberation Sans
+skinparam activityFontSize 14
+skinparam activityDiamondFontSize 13
+skinparam activityBackgroundColor White
+skinparam swimlaneBorderColor transparent
+skinparam swimlaneTitleBackgroundColor White
+mainframe **activity** AD-01 Сеанс повторения
+|Учащийся|
+start
+:Начать занятие;
+|LinguaLoop|
+:Отобрать карточки на сегодня;
+while (В очереди есть карточка?) is (да)
+  :Показать слово;
+  |Учащийся|
+  :Вспомнить перевод;
+  :Нажать «Показать ответ»;
+  |LinguaLoop|
+  :Показать перевод, пример,\nтранскрипцию и варианты оценки;
+  |Учащийся|
+  :Выбрать оценку;
+  |LinguaLoop|
+  if (Повтор в сеансе?) then (да)
+    :Записать оценку с пометкой\n«повтор в сеансе»;
+  else (нет)
+    :Рассчитать интервал по SM-2;
+    :Сохранить расписание и оценку\nодной транзакцией;
+    :Учесть повторение в дневной цели;
+    if (Оценка «Забыл»?) then (да)
+      :Вернуть карточку после пяти других\nили в конец короткой очереди;
+    else (нет)
+    endif
+  endif
+endwhile (нет)
+:Показать итог занятия;
+stop
+@enduml

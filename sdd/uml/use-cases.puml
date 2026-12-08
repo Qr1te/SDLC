@@ -1,0 +1,33 @@
+@startuml
+left to right direction
+skinparam ranksep 66
+skinparam linetype polyline
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Liberation Sans
+skinparam usecaseBackgroundColor White
+mainframe **use case** Варианты использования LinguaLoop
+actor Учащийся as Student
+rectangle LinguaLoop {
+  usecase "UC-01\nВойти в систему" as Login
+  usecase "UC-02\nВести курсы, колоды\nи карточки" as Catalog
+  usecase "UC-03\nСоздать карточки\nиз текста" as FromText
+  usecase "UC-04\nПеренести карточки\nчерез CSV" as CSV
+  usecase "UC-05\nПройти повторение" as Review
+  usecase "UC-05а\nОценить ответ" as Grade
+  usecase "UC-05б\nОзвучить слово" as Speech
+  usecase "UC-06\nНастроить нагрузку" as Load
+  usecase "UC-07\nПосмотреть прогресс" as Stats
+  usecase "UC-09\nПеренести обучение" as Transfer
+}
+Student --> Login
+Student --> Catalog
+Student --> Review
+Student --> Load
+Student --> Stats
+Student --> Transfer
+Catalog <.. FromText : <U+00AB>extend<U+00BB>
+Catalog <.. CSV : <U+00AB>extend<U+00BB>
+Review ..> Grade : <U+00AB>include<U+00BB>
+Review <.. Speech : <U+00AB>extend<U+00BB>
+@enduml

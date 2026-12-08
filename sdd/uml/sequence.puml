@@ -1,0 +1,34 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Liberation Sans
+skinparam sequenceGroupBackgroundColor White
+skinparam participantBackgroundColor White
+hide footbox
+mainframe **sd** SD-01 Сохранение оценки открытой карточки
+actor Учащийся as Student
+boundary "Форма\nповторения" as Form
+control "Сервис\nповторения" as Service
+participant "Планировщик\nSM-2" as Scheduler
+database PostgreSQL as DB
+Student -> Form : выбрать оценку
+Form -> Service : передать карточку и оценку
+Service -> Service : проверить владельца и текущий показ
+alt первый показ
+  Service -> Scheduler : рассчитать расписание
+  Scheduler --> Service : EF, счётчик, интервал, дата
+  Service -> DB : записать Card и ReviewLog\nодной транзакцией
+else повтор в сеансе
+  Service -> DB : записать только ReviewLog\nс признаком повтора
+end
+alt запись подтверждена
+  DB --> Service : успех
+  Service -> Service : обновить очередь с учётом оценки
+  Service --> Form : следующая карточка или итог
+  Form --> Student : показать результат
+else транзакция отменена
+  DB --> Service : ошибка
+  Service --> Form : оставить текущую карточку
+  Form --> Student : предложить повторить запись
+end
+@enduml
