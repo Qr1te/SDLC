@@ -1,0 +1,102 @@
+@startuml
+title CD-01. Static class structure of LinguaLoop
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "Web layer" {
+  class ReviewController <<controller>> {
+    +showSession(): String
+    +submitGrade(cardId: UUID, grade: ReviewGrade): String
+  }
+}
+
+package "Application layer" {
+  class ReviewService <<service>> {
+    +startSession(userId: UUID): List<Card>
+    +submitGrade(userId: UUID, cardId: UUID, grade: ReviewGrade): ReviewLog
+  }
+  class SM2Scheduler <<domain service>> {
+    +schedule(card: Card, grade: ReviewGrade): ReviewPlan
+  }
+  class ReviewPlan <<value object>> {
+    +easeFactor: decimal
+    +repetitions: integer
+    +intervalDays: integer
+    +dueAt: date
+  }
+  interface CardRepository {
+    +findDueAndNew(userId: UUID, date: LocalDate, newLimit: int): List<Card>
+    +save(card: Card): void
+  }
+  interface ReviewLogRepository {
+    +append(entry: ReviewLog): void
+  }
+}
+
+package "Domain model" {
+  class User {
+    +id: UUID
+    +email: string
+  }
+  class Course {
+    +id: UUID
+    +language: string
+    +level: string
+  }
+  class Deck {
+    +id: UUID
+    +name: string
+  }
+  class Card {
+    +id: UUID
+    +front: string
+    +translation: string
+    +easeFactor: decimal
+    +repetitions: integer
+    +intervalDays: integer
+    +dueAt: date
+    +status: CardStatus
+    +apply(plan: ReviewPlan): void
+  }
+  class ReviewLog {
+    +id: UUID
+    +reviewedAt: instant
+    +grade: ReviewGrade
+    +intervalAfterDays: integer
+    +inSessionRepeat: boolean
+  }
+  class StudySettings {
+    +dailyGoal: integer
+    +newCardsLimit: integer
+    +timeZone: string
+  }
+  enum ReviewGrade {
+    FORGOT
+    HARD
+    GOOD
+    EASY
+  }
+  enum CardStatus {
+    NEW
+    LEARNING
+    LEARNED
+    PAUSED
+  }
+}
+
+User "1" o-- "0..*" Course : owns
+Course "1" *-- "0..*" Deck : contains
+Deck "1" *-- "0..*" Card : contains
+Card "1" -- "0..*" ReviewLog : history
+User "1" *-- "1" StudySettings : configures
+ReviewController ..> ReviewService : delegates
+ReviewService ..> SM2Scheduler : calculates
+SM2Scheduler ..> ReviewPlan : creates
+ReviewService ..> CardRepository : loads and saves
+ReviewService ..> ReviewLogRepository : appends
+ReviewService ..> StudySettings : reads limits
+Card ..> ReviewPlan : applies
+@enduml

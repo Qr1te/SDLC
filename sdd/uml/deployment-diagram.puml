@@ -1,0 +1,42 @@
+@startuml
+title DD-01. LinguaLoop deployment model
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam componentStyle uml2
+
+node "User device" as Client {
+  artifact "Web browser" as Browser
+}
+
+node "Docker Engine / Linux" as Host {
+  node "Java 21 execution environment\nSpring Boot container" as AppNode {
+      artifact "lingualoop.jar" as AppArtifact {
+        folder "BOOT-INF/classes" as Classes
+        folder "BOOT-INF/lib" as Libraries {
+          artifact "spring-web.jar"
+          artifact "spring-data-jpa.jar"
+          artifact "postgresql.jar"
+        }
+      }
+      component "Web MVC" as Web
+      component "Catalog" as Catalog
+      component "Review / SM-2" as Review
+      component "Goals / statistics" as Progress
+  }
+  node "PostgreSQL 15+ container" as DbNode {
+    database "lingualoop"
+    artifact "persistent data volume"
+  }
+}
+
+node "External SMTP server" as SMTP
+
+Browser --> Web : HTTPS / TLS
+AppArtifact ..> Web : <<manifest>>
+AppArtifact ..> Catalog : <<manifest>>
+AppArtifact ..> Review : <<manifest>>
+AppArtifact ..> Progress : <<manifest>>
+AppNode --> DbNode : JDBC / private Docker network
+AppNode ..> SMTP : SMTP / TLS (optional)
+@enduml

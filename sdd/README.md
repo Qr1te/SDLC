@@ -45,3 +45,13 @@ Software Design Description (SDD) — документ, определяющий
 
 - В разделе 3 (Design Views) указывайте ID требований из SRS, которые реализует данное представление.
 - В разделе 4 (Decisions) ведите записи архитектурных решений в формате MADR.
+
+## 📐 Статические UML-диаграммы LinguaLoop
+
+Результаты ЛР6 и редактируемые исходники:
+
+| Диаграмма | Изображение | Исходник |
+|---|---|---|
+| Классов CD-01 | `uml/class-diagram.png` | `uml/class-diagram.puml` |
+| Компонентов CP-01 | `uml/component-diagram.png` | `uml/component-diagram.puml` |
+| Развёртывания DD-01 | `uml/deployment-diagram.png` | `uml/deployment-diagram.puml` |

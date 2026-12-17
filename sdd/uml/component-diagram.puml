@@ -1,0 +1,57 @@
+@startuml
+title CP-01. LinguaLoop component model
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam componentStyle uml2
+
+actor "Учащийся" as Learner
+component "Веб-браузер\nThymeleaf UI" as Browser
+
+package "Web <<subsystem>>" as WebSub {
+  component "Web MVC\nконтроллеры" as Web
+}
+
+package "Learning <<subsystem>>" {
+  component "Catalog\nкурсы / колоды / карточки" as Catalog
+  component "Review\nочередь / SM-2" as Review
+  component "Progress\nцели / статистика" as Progress
+}
+
+package "Persistence <<subsystem>>" {
+  component "JPA adapters\nрепозитории" as Persistence
+  component "Notifications\nнапоминания" as Notifications
+}
+
+database "PostgreSQL" as DB
+component "SMTP server\noptional" as SMTP
+
+() "IWebUI" as IWebUI
+() "ICatalog" as ICatalog
+() "IReview" as IReview
+() "ICardRepository" as ICardRepository
+() "IDatabase" as IDatabase
+() "ISmtp" as ISmtp
+
+Learner --> Browser : actions
+Browser ..> IWebUI : requires
+WebSub - IWebUI : provides
+Web - IWebUI : delegates
+Web ..> ICatalog : requires
+Catalog - ICatalog : provides
+Web ..> IReview : requires
+Review - IReview : provides
+Catalog ..> ICardRepository : requires
+Review ..> ICardRepository : requires
+Persistence - ICardRepository : provides
+Persistence ..> IDatabase : requires
+DB - IDatabase : provides
+Progress --> Notifications : delegates reminder
+Notifications ..> ISmtp : requires
+SMTP - ISmtp : provides
+
+note bottom of Review
+Card and ReviewLog are saved atomically.
+An in-session retry changes only the log.
+end note
+@enduml
